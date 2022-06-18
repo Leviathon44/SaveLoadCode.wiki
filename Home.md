@@ -105,7 +105,7 @@ If you would like to map the SaveCode functionality to a menu button or verb, th
 ## Limitations and Workarounds
 As written, the functionality currently has the following limitations:
 * firsttime {}, onfirstenter, and beforefirstenter type scripts are session-based in Quest. This means that scripts of this nature will run once per SESSION. When combined with SaveLoadCode, this could lead to scenarios where firsttime scripts run more or less than they should: 
-    * So if the player encounters a firsttime script, then loads a SaveCode made BEFORE they encountered that firsttime script, the firsttime script will NOT trigger again even after loading the SaveCode. 
+    * So if the player encounters a firsttime script, then loads a SaveCode made BEFORE they encountered that firsttime script, the firsttime script will NOT trigger again in the same session, even after loading the SaveCode. 
     * Similarly, if the player loads a SaveCode AFTER encountering a firsttime script, restarts their game session, then loads that SaveCode, then that same firsttime script will trigger AGAIN if the player hits the same conditions again.
     * Unfortunately, at this time I'm still looking into a fix for this... As a workaround, just be knowledgable of this fact when writing your code and accounting for this library.
 * Non Unicode or UTF-16 characters are NOT allowed in any object names, attribute names, nor attribute values, as non-Unicode and non-UTF-16 characters cannot be converted to Base64 properly
