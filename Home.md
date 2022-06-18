@@ -104,6 +104,9 @@ If you would like to map the SaveCode functionality to a menu button or verb, th
 
 ## Limitations and Workarounds
 As written, the functionality currently has the following limitations:
+* firsttime {}, onfirstenter, and beforefirstenter type scripts are session-based in Quest. This means that scripts of this nature will only run ONCE per session. 
+    * So if the player encounters a firsttime script, then loads a SaveCode made BEFORE they encountered that firsttime script, the firsttime script will NOT trigger again even after loading the SaveCode. 
+    * Similarly, if the player loads a SaveCode AFTER encountering a firsttime script, restarts their game session, then loads that SaveCode, then that same firsttime script will trigger AGAIN if the player hits the same conditions again.
 * Non Unicode or UTF-16 characters are NOT allowed in any object names, attribute names, nor attribute values, as non-Unicode and non-UTF-16 characters cannot be converted to Base64 properly
     * In most cases, you should be able to account for this limitation fairly easily, as the most word-heavy attributes ("look" and "description") are excluded by default, as are any scripts that might create msgs with special characters. As long as you don't include special characters in the names of objects/attributes and don't have any strings/lists/dictionaries with special characters in them, you should be fine.
     * If you DO have a banned character in your SaveString, then you will get an error instead of a savecode in the "Copy your save code" prompt.
