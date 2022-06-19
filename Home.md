@@ -185,7 +185,9 @@ There are several built-in variables in the `LoadGameCode` function to help you 
 ### `OldestAllowedVersion` Variable and `game.LoadGameCode_OldestVersion`
 The `OldestAllowedVersion` variable is something that you should set for YOUR game with each new version. As the name implies, this is the oldest game version that you will allow players to load saves from.
 
-**As of v4.0**, you can now create a `LoadGameCode_OldestVersion` attribute on the `game` object of datatype "double". The `OldestAllowedVersion` variable will look for and read off of this variable to determine what the oldest allowed game version should be. If this `game.LoadGameCode_OldestVersion` attribute does not exist, or you do not wish to create it, then `OldestAllowedVersion` will default to the hard-coded value in the `LoadGameCode` and `LoadCheckpoint` functions (=0.0 by default).
+**As of v4.0**, you can now create a `LoadGameCode_OldestVersion` attribute on the `game` object of datatype "double". 
+* The `OldestAllowedVersion` variable will look for and read off of this `game.LoadGameCode_OldestVersion` attribute to determine what the oldest allowed game version should be. 
+* If this `game.LoadGameCode_OldestVersion` attribute does not exist, or you do not wish to create it, then `OldestAllowedVersion` will default to the hard-coded value in the `LoadGameCode` and `LoadCheckpoint` functions (=0.0 by default).
 
 If `OldestAllowedVersion=0.0`, as it is by default, then the player will be able to load saves from ANY game version. 
 
