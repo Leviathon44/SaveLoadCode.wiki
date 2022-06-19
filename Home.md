@@ -49,9 +49,9 @@ Again, I highly encourage you to look at the source code directly, as editing th
 ### The `SaveCheckpoint` function
 `SaveCheckpoint(CheckpointName)` where `CheckpointName` is a string input that you would like to name your checkpoint.
 
-`SaveCheckpoint` works very similarly to `SaveGameCode`, except instead of saving the SaveString to present it to the player, it instead will save a SaveString to a `game.checkpoints` stringdictionary. If `game.checkpoints` does not exist when `SaveCheckpoints` is called, then it will create it.
+`SaveCheckpoint` works very similarly to `SaveGameCode`, except instead of saving the SaveString to present it to the player, it instead will save a SaveString to a `game.checkpoints` stringdictionary. If `game.checkpoints` does not exist when `SaveCheckpoint` is called, then it will create it.
 
-`SaveCheckpoints` will save everything that `SaveGameCode` does (including the game attributes and timers noted in `game.SaveAtts` and `game.SaveTimers`) EXCEPT it will not save the `game.checkpoints` attribute, so loading one checkpoint will not overwrite others. 
+`SaveCheckpoint` will save everything that `SaveGameCode` does (including the game attributes and timers noted in `game.SaveAtts` and `game.SaveTimers`) EXCEPT it will not save the `game.checkpoints` attribute, so loading one checkpoint will not overwrite others. 
 
 When it saves to `game.checkpoints`, the `CheckpointName` input parameter will be the key with the SaveString as it's value. If a CheckpointName already exists, then the function will simply overwrite it. Re-using checkpoint names is safe and, in-fact, ENCOURAGED, as creating too many checkpoints can drastically increase the size of your game.
 
@@ -130,7 +130,7 @@ As written, the functionality currently has the following limitations:
     * One way to account for this is simply to be careful that no pre-filled lists/dictionaries change between game versions.
     * Another way to account for this would be to attach those pre-filled lists/dictionaries to the "game" object so they're automatically skipped. However, if the contents of that list/dictionary can change mid-game, then you will have issues with it not getting updated. 
     * Unfortunately, there is no "one-size-fits-all" approach to this issue of compatibility, so this is one of the areas where special care should be taken to edit the `LoadGameCode` function between game versions to ensure old saves remain compatible (if desired).
-* `SaveGameCode` uses 4 delimiters to separate the entries in its SaveString, D1-D4. These delimiters, by default, are `|` `$` `;` and `@`. The D1 delimiter (`|` by default), D2 delimiter (`$` by default), and D4 delimiter (`@` by default) CANNOT be present in any object names, attribute names, or attribute values that you intend to save. The D3 delimiter (`;` by default) CANNOT be present in any object names or attribute names, but CAN be present in an attribute's value. This is because D3 MUST be the delimiter used to separate List entries in order to load lists properly.
+* `SaveGameCode` uses 4 delimiters to separate the entries in its SaveString, D1-D4. These delimiters, by default, are `∂` `∏` `;` and `∑`. The D1 delimiter (`∂` by default), D2 delimiter (`∏` by default), and D4 delimiter (`∑` by default) CANNOT be present in any object names, attribute names, or attribute values that you intend to save. The D3 delimiter (`;` by default) CANNOT be present in any object names or attribute names, but CAN be present in an attribute's value. This is because D3 MUST be the delimiter used to separate List entries in order to load lists properly.
     * These delimiter variables are set right at the beginning of the `SaveGameCode` function. If the default delimiters won't work for you, you can edit the function to use your own. The SaveString appends the end of itself with the 4 delimiters you used, so `LoadGameCode` will know how to delimit the SaveString no matter what `SaveGameCode` function created it. **The only restrictions on custom delimiters are that they must be a single character in length and cannot be a special (non-Unicode or non-UTF-16) character that cannot be converted to base64**
 * `LoadGameCode` assumes that the `game.version` will be either a single digit or single-decimal double (i.e. 1.2) 
     * This is because the function tries to convert the version to a double datatype for comparison purposes. It will likely throw an error if your game version is #.#.# format (i.e. 1.3.1), or if there are any letters in the `game.version` attribute.
@@ -161,7 +161,17 @@ If you aren't sure of the datatype, then you could also enclose use the TypeOf()
 
 You can add as many custom attributes to this section in this way, with each additional attribute on it's own line. Just be sure to follow the same datatype and special character restrictions listed above, or you will run into issues when loading.
 
-NOTE: If you want to do this, you will also need to edit `SaveCheckpoints` in the same way.
+NOTE: If you want to do this, you will also need to edit `SaveCheckpoint` in the same way.
+
+## How to have certain scripts always run after loading with the `game.AfterLoadCodeScript` attribute
+**As of v4.0**, you can now add an optional `AfterLoadCodeScript` script attribute to the `game` object which execute run after every successful load with the `LoadGameCode` or `LoadCheckpoint` functions. This `game.AfterLoadCodeScript` script will be the very last thing the loading functions execute on a successful load.
+
+## How to exclude certain attributes from being saved using the `ExcludeSaveAtts` attribute
+**As of v4.0**, you can now add an optional `ExcludeSaveAtts` stringlist attribute to any object to denote whether there are any attributes on **that** object that you don't want saved by `SaveGameCode` or `SaveCheckpoint`. When saving, the `SaveGameCode` and `SaveCheckpoint` functions will look to see if an object has an `ExcludeSaveAtts` attribute, and if so then they will NOT save any attributes on that object with a matching string attribute name in that `ExcludeSaveAtts` stringlist.
+
+This attribute can be added to any object OR exit.
+
+*As a reminder, this `ExcludeSaveAtts` attribute is not necessary for the `game` object as saving `game` attributes require inclusive callouts, rather than exclusive exclusions.*
 
 ## How to edit the `LoadGameCode` function to account for compatibility
 Unfortunately, there is no "one-size-fits-all" approach to this issue of compatibility, so it will come down to you as the author to make sure you edit the `LoadGameCode` function on new game versions to properly account for compatibility for YOUR game. There are some general tips:
@@ -172,8 +182,10 @@ Unfortunately, there is no "one-size-fits-all" approach to this issue of compati
     * In this example, you would need to either put in some kind of check in `LoadGameCode` to update the player's money value and add a sword to their inventory based on some flag (i.e. `If (Forest.visited=True)`), OR simply prevent the player from loading v1.0 saves on the v2.0 game. In the latter case, there is a special variable, `OldestAllowedVersion`, built in to `LoadGameCode` to help you (more on this below). 
 
 There are several built-in variables in the `LoadGameCode` function to help you with altering the code to your game's needs: `OldestAllowedVersion`, `DebugMode`, `ReplaceContents`, and `upgradesave`
-### `OldestAllowedVersion` Variable
-The `OldestAllowedVersion` variable is something that you should set for YOUR game with each new version. As the name implies, this is the oldest game version that you will allow players to load saves from. 
+### `OldestAllowedVersion` Variable and `game.LoadGameCode_OldestVersion`
+The `OldestAllowedVersion` variable is something that you should set for YOUR game with each new version. As the name implies, this is the oldest game version that you will allow players to load saves from.
+
+**As of v4.0**, you can now create a `LoadGameCode_OldestVersion` attribute on the `game` object of datatype "double". The `OldestAllowedVersion` variable will look for and read off of this variable to determine what the oldest allowed game version should be. If this `game.LoadGameCode_OldestVersion` attribute does not exist, or you do not wish to create it, then `OldestAllowedVersion` will default to the hard-coded value in the `LoadGameCode` and `LoadCheckpoint` functions (=0.0 by default).
 
 If `OldestAllowedVersion=0.0`, as it is by default, then the player will be able to load saves from ANY game version. 
 
