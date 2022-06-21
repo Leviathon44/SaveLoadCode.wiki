@@ -166,7 +166,7 @@ NOTE: If you want to do this, you will also need to edit `SaveCheckpoint` in the
 ## How to have certain scripts always run after loading with the `game.AfterLoadCodeScript` attribute
 **As of v4.0**, you can now add an optional `AfterLoadCodeScript` script attribute to the `game` object which execute run after every successful load with the `LoadGameCode` or `LoadCheckpoint` functions. This `game.AfterLoadCodeScript` script will be the very last thing the loading functions execute on a successful load.
 
-If you plan on making savecodes from older game versions compatible with newer game versions, this `game.AfterLoadCodeScript` would be a great place to put the calls for your "upgrade" scripts to upgrade a loaded save to the latest game version.
+If you plan on making savecodes from older game versions compatible with newer game versions, this `game.AfterLoadCodeScript` would be a great place to put the calls for your "upgrade" scripts to ensure the older save loads properly.
 
 ## How to exclude certain attributes from being saved using the `ExcludeSaveAtts` attribute
 **As of v4.0**, you can now add an optional `ExcludeSaveAtts` stringlist attribute to any object to denote whether there are any attributes on **that** object that you don't want saved by `SaveGameCode` or `SaveCheckpoint`. When saving, the `SaveGameCode` and `SaveCheckpoint` functions will look to see if an object has an `ExcludeSaveAtts` attribute, and if so then they will NOT save any attributes on that object with a matching string attribute name in that `ExcludeSaveAtts` stringlist.
