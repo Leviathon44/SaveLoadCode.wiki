@@ -5,8 +5,43 @@ This library allows you to save your game in the form of a base64-encoded code. 
 What this means is that players can play the game online, save their progress to a save code, then load and resume that progress on a desktop version of the same game, or vice-versa. This also means that saves can be stored SEPARATELY from the rest of the Quest game, potentially allowing a player to continue their old save even on a new version of the game (provided you, as the author, account for that, but more on that later). Furthermore, loading a save code is typically MUCH faster than loading a traditional Quest 5.8 save, as traditional Quest saves save the ENTIRE game each time (and thus require you to load the entire game each time).
 
 As of v2.0+ of this library, it can even save/load objects that have been created/destroyed mid-game! It does this by tracking what objects have been created/destroyed since the start of the game at time of saving, then creating and destroying the same objects when loading. (See the Limitations section for more info on the limits of this new feature)
+## How do I install this library?
+### Quest 5.8 Desktop Version
+To install this library for the desktop version, do the following:
+1. Copy and paste the provided "GameStartScript.txt" into your game's Start script
+![GameStartScript Screenshot](https://user-images.githubusercontent.com/101080864/158042758-202bd566-ea39-4733-8f14-cca4afd2f5c7.JPG)
+2. Download the _SaveLoadCodeFunctionsLibrary.aslx_ and _SaveLoadJavaCode.js_ files from this repository.
+3. Place both files in the same directory as your Quest 5.8 game.
+4. In the Quest 5.8 UI, scroll down to the "Advanced" folder and expand it. Inside you should see a "Included Libraries" and "Javascript" folder.
+5. Click on the "Javascript" folder and then hit the + in the main interface to add the "SaveLoadJavaCode.js" file to your game.
+6. Click on the "Included Libraries" folder, hit the + in the main interface and add the "SaveLoadCodeFunctionsLibrary.aslx" file to your game.
+7. If your game already has existing `firsttime` and `otherwise` scripts, those will need to be converted for the library to work properly:
+    1. Save your game and open it in code view (or your favorite text editor)
+    2. Find and replace all `firsttime {` occurrences with `first_timeSLC("") {`
+    3. Find and replace all `otherwise {` occurrences with `other_wiseSLC("") {`
+    4. If any of the `first_timeSLC("") {` or `other_wiseSLC("") {` scripts are identical, provide a unique `idString` for the offending functions instead of `""`
+8. Finally, save your game again and reload it for the library to take effect.
+
+After the library is installed, to look at and edit the `SaveGameCode` and `LoadGameCode` functions directly, at the bottom left corner of the Quest 5.8 UI is a "Filter" button. Clicking that "Filter" button and selecting "Show Library Elements" will reveal all the functions included in all libraries (including the Core functions that come standard with Quest). Using the searchbar function or scrolling through the "Functions" folder, you will then be able to see the `SaveGameCode` and `LoadGameCode` functions directly, as well as save edittable copies of them for you to edit for your particular game.
+### Quest 5.8 Online Editor _(Currently Not Supported)_
+Unfortunately, I don't believe the online editor of Quest 5.8 allows for custom javascript (though if I'm wrong, please correct me!), thus you cannot use the java commands that will convert the SaveString to/from Base64, nor the javascript to create the save/load popup windows.
+
+You CAN still copy/paste the `SaveGameCode` and `LoadGameCode` functions, just be sure to remove the custom javascript call from the end of `SaveGameCode`.
+
+Also, you CAN copy/paste the `SaveCheckpoint` and `LoadCheckpoint` functions into the online editor and they should be able to work AS-IS. However, keep in mind that every checkpoint you add will increase the size of the player's save game. 
+
+There is likely SOME way around this, but at this time I have not thought of one. Admittedly, I typically code on the desktop version. If anyone has any solutions, please let me know!
+## How do I use it when making my game?
+Included in the library are the `SaveGameCode`, `LoadGameCode`, `SaveCheckpoint`, `LoadCheckpoint`, `GetSaveGameCodeDelims`, `GetSaveCheckpointDelims`, `first_timeSLC`, and `other_wiseSLC` functions, as detailed below, AS WELL AS two new Commands: **SaveCode** and **LoadCode**.
+
+When the player types in "SaveCode", it will create a SaveString and present it to the player in a popup to be copied, as described above. Similarly, when the player types in "LoadCode", it will bring up a "Paste your save code" popup prompt for the player to paste their save code, as described above.
+
+If you would like to map the SaveCode functionality to a menu button or verb, then simply call the `SaveGameCode()` function in said button/verb. If you would like to map the LoadCode functionality to a menu button or verb, however, then call `JS.LoadGamePrompt ()` in said button/verb to bring up the "Paste your save code" popup, which will in-turn call the `LoadGameCode` function when the player hits submit on the prompt. See the "SaveCode" and "LoadCode" commands included in the library as an example.
+
+**For more detail on how to add additional "game"/timer attributes to the SaveString and more detail on editing the `LoadGameCode` function for debugging/compatibility, see the Advanced Use section below!**
+
 ## Included functions and how they work
-There are 3 primary pieces to this functionality: The `SaveGameCode` Quest function, the `LoadGameCode` Quest function, and the _SaveLoadJavaCode.js_ javascript. There are also additional functions `SaveCheckpoint`, `LoadCheckpoint`, `GetSaveGameCodeDelims`, and `GetSaveCheckpointDelims`
+There are 3 primary pieces to this functionality: The `SaveGameCode` Quest function, the `LoadGameCode` Quest function, and the _SaveLoadJavaCode.js_ javascript. There are also additional functions `SaveCheckpoint`, `LoadCheckpoint`, `GetSaveGameCodeDelims`, `GetSaveCheckpointDelims`, `first_timeSLC`, and `other_wiseSLC`
 ### The `SaveGameCode` function
 `SaveGameCode(ShowCodePopupFlag)` where `ShowCodePopupFlag` is a boolean input parameter. 
 
@@ -72,43 +107,27 @@ Useful for checking whether a user-entered input contains a banned delimiter bef
 `GetSaveCheckpointDelims()` returns a stringlist of the delimiters used by the `SaveCheckpoint` function.
 
 Useful for checking whether a user-entered input contains a banned delimiter before letting them change an attribute, (i.e. like in a "enter your name" screen taking user input to change the `player.alias` attribute). As a reminder, if any attributes saved by `SaveCheckpoint` contain a banned delimiter, the game will not save/load checkpoints properly.
-## How do I install it?
-### Quest 5.8 Desktop Version
-To install this library for the desktop version, do the following:
-1. Copy and paste the provided "GameStartScript.txt" into your game's Start script
-![GameStartScript Screenshot](https://user-images.githubusercontent.com/101080864/158042758-202bd566-ea39-4733-8f14-cca4afd2f5c7.JPG)
-2. Download the _SaveLoadCodeFunctionsLibrary.aslx_ and _SaveLoadJavaCode.js_ files from this repository.
-3. Place both files in the same directory as your Quest 5.8 game.
-4. In the Quest 5.8 UI, scroll down to the "Advanced" folder and expand it. Inside you should see a "Included Libraries" and "Javascript" folder.
-5. Click on the "Javascript" folder and then hit the + in the main interface to add the "SaveLoadJavaCode.js" file to your game.
-6. Click on the "Included Libraries" folder, hit the + in the main interface and add the "SaveLoadCodeFunctionsLibrary.aslx" file to your game.
-7. Finally, save your game and reload it for the library to take effect.
 
-After the library is installed, to look at and edit the `SaveGameCode` and `LoadGameCode` functions directly, at the bottom left corner of the Quest 5.8 UI is a "Filter" button. Clicking that "Filter" button and selecting "Show Library Elements" will reveal all the functions included in all libraries (including the Core functions that come standard with Quest). Using the searchbar function or scrolling through the "Functions" folder, you will then be able to see the `SaveGameCode` and `LoadGameCode` functions directly, as well as save edittable copies of them for you to edit for your particular game.
-### Quest 5.8 Online Editor _(Currently Not Supported)_
-Unfortunately, I don't believe the online editor of Quest 5.8 allows for custom javascript (though if I'm wrong, please correct me!), thus you cannot use the java commands that will convert the SaveString to/from Base64, nor the javascript to create the save/load popup windows.
+### The `first_timeSLC` and `other_wiseSLC` functions
+**New with v5.0!**
 
-You CAN still copy/paste the `SaveGameCode` and `LoadGameCode` functions, just be sure to remove the custom javascript call from the end of `SaveGameCode`.
+`first_timeSLC(idString) {script}` mimics the behavior of the built-in `firsttime` script, running `script` once the first time it is encountered, but does so in a way that is compatible with this library (UNLIKE the built-in `firsttime` script).
 
-Also, you CAN copy/paste the `SaveCheckpoint` and `LoadCheckpoint` functions into the online editor and they should be able to work AS-IS. However, keep in mind that every checkpoint you add will increase the size of the player's save game. 
+`other_wiseSLC(idString) {script}` mimics the behavior of the built-in `otherwise` script, ignoring `script` the first time it is encountered and running it on all subsequent encounters, but does so in a way that is compatible with this library (UNLIKE the built-in `otherwise` script).
 
-There is likely SOME way around this, but at this time I have not thought of one. Admittedly, I typically code on the desktop version. If anyone has any solutions, please let me know!
-## How do I use it when making my game?
-Included in the library are the `SaveGameCode`, `LoadGameCode`, `SaveCheckpoint`, `LoadCheckpoint`, `GetSaveGameCodeDelims`, and `GetSaveCheckpointDelims` functions, as detailed above, AS WELL AS two new Commands: **SaveCode** and **LoadCode**.
+They both do this by keeping storing a uniqueid in the `game.SaveLoadCode_firsttimetrigger` stringlist, `first_timeSLC` only running `script` if its uniqueid ISN'T in that list, and `other_wiseSLC` only running `script` if its uniqueid IS in that list. The user can supply their own uniqueid by entering their own `idString`, however if `idString` is left empty ("") then the functions will simply use the `script` itself as the uniqueid. 
 
-When the player types in "SaveCode", it will create a SaveString and present it to the player in a popup to be copied, as described above. Similarly, when the player types in "LoadCode", it will bring up a "Paste your save code" popup prompt for the player to paste their save code, as described above.
+The easiest way to use these functions is to leave the `idString` parameter as an empty string ("") and let the `script` itself be used as a uniqueid, but note that `first_timeSLC` and `other_wiseSLC` functions must have **UNIQUE** scripts for this to work properly. **For cases where two or more `first_timeSLC` or `other_wiseSLC` functions share the same script, the user MUST enter in their own `idString` for the function to work properly!**
 
-If you would like to map the SaveCode functionality to a menu button or verb, then simply call the `SaveGameCode()` function in said button/verb. If you would like to map the LoadCode functionality to a menu button or verb, however, then call `JS.LoadGamePrompt ()` in said button/verb to bring up the "Paste your save code" popup, which will in-turn call the `LoadGameCode` function when the player hits submit on the prompt. See the "SaveCode" and "LoadCode" commands included in the library as an example.
-
-**For more detail on how to add additional "game"/timer attributes to the SaveString and more detail on editing the `LoadGameCode` function for debugging/compatibility, see the Advanced Use section below!**
-
+_**PLEASE NOTE THE FOLLOWING REGARDING `first_timeSLC` AND `other_wiseSLC`:**_
+* `idString`'s must be unique across all `first_timeSLC` functions AND `other_wiseSLC` functions. In other words, a `first_timeSLC` function CANNOT share a uniqueid with an `other_wiseSLC` function, nor vice-versa.
+* Neither `first_timeSLC` nor `other_wiseSLC` will be able to access local variables (similar to functions like `ShowMenu` or `Ask`). You may need to update your game accordingly to accommodate this!
+* Comments in the `script` will be ignored when using the script as the uniqueid! So if two `script`s have identical executable code but different comments within them, the library will still treat the scripts as identical when saving them as uniqueids and thus these functions won't trigger properly.
 ## Limitations and Workarounds
 As written, the functionality currently has the following limitations:
-* The firsttime {} scripts are session-based in Quest. This means that scripts of this nature will run once per SESSION. When combined with SaveLoadCode, this could lead to scenarios where firsttime scripts run more or less than they should: 
-    * So if the player encounters a firsttime script, then loads a SaveCode made BEFORE they encountered that firsttime script, the firsttime script will NOT trigger again in the same session, even after loading the SaveCode. 
-    * Similarly, if the player loads a SaveCode AFTER encountering a firsttime script, restarts their game session, then loads that SaveCode, then that same firsttime script will trigger AGAIN if the player hits the same conditions again.
-    * firstenter and beforefirstenter scripts should work properly with v4.0. Still looking for a fix for the 'firsttime' script...
-    * Unfortunately, at this time I'm still looking into a fix for this... As a workaround, just be knowledgable of this fact when writing your code and accounting for this library.
+* The firsttime {} and otherwise {} scripts are session-based in Quest. This means that scripts of this nature will run once per SESSION. When combined with SaveLoadCode, this could lead to scenarios where firsttime/otherwise scripts run more or less than they should. **New with v5.0: To get around this, all instances of firsttime {} and otherwise {} must be replaced with the libary-safe `first_timeSLC("") {}` and `other_wiseSLC("") {}` functions, respectively!** 
+    * Otherwise, if the player encounters a firsttime script, then loads a SaveCode made BEFORE they encountered that firsttime script, the firsttime script will NOT trigger again in the same session, even after loading the SaveCode. Similarly, if the player loads a SaveCode AFTER encountering a firsttime script, restarts their game session, then loads that SaveCode, then that same firsttime script will trigger AGAIN if the player hits the same conditions again.
+    * firstenter and beforefirstenter scripts should work properly. Similarly, the built-in `{once}` and `{notfirst}` text processor scripts will also work properly.
 * Non Unicode or UTF-16 characters are NOT allowed in any object names, attribute names, nor attribute values, as non-Unicode and non-UTF-16 characters cannot be converted to Base64 properly
     * In most cases, you should be able to account for this limitation fairly easily, as the most word-heavy attributes ("look" and "description") are excluded by default, as are any scripts that might create msgs with special characters. As long as you don't include special characters in the names of objects/attributes and don't have any strings/lists/dictionaries with special characters in them, you should be fine.
     * If you DO have a banned character in your SaveString, then you will get an error instead of a savecode in the "Copy your save code" prompt.
@@ -117,13 +136,13 @@ As written, the functionality currently has the following limitations:
     * One exception to the the dictionary rule is that it DOES save the "grid_coordinates" attribute (and "saved_map_for_..." attributes if they exist) which is a basic dictionary containing more dictionaries. It saves these "grid_coordinates" attributes through special parsing, but it is only able to do so because it knows exactly what to expect. Using the code that exists to parse "grid_coordinates" as a guide, one probably _could_ create a modular solution for dictionaries that at least go only one level deep, but that seems like WAY more effort than I would like to put in for what is generally an edge case. If you would like to try and end up being successful, however, I will happily update my library with your code and credit you.
 * `SaveGameCode` will not save the "look" nor "description" attributes on any object.
     * This is partly to save on space, as these attributes are generally very long and typically do not change mid-game, so there would be no need to update them with a save. Additionally, these attributes are where one would most likely put special characters that could not be converted to base64, so yet another reason not to save them. If for whatever reason you NEED to save them, then call them out specifically (**See the section on adding your own attributes to the SaveString farther down**)
-* `SaveGameCode` will not _automatically_ save any attributes attached to the "game" object besides game.version, game.gameid, game.timeelapsed, and game.pov.
+* `SaveGameCode` will not _automatically_ save any attributes attached to the "game" object besides `game.version`, `game.gameid`, `game.timeelapsed`, `game.pov`, `game.lastlinkid`, `game.lastoutputsection`, `game.currentturnoutputsection`, `game.lastturnoutputsection`, `game.lastobjects`, `game.menuoptionskeys`, `game.menuoutputsection`, `game.SaveLoadCode_firsttimetrigger`, `game.menuallowcancel`, and `game.disambiguating`.
     * To save additional attributes attached to the "game" object, the author will need to create a `game.SaveAtts` stringlist attribute and populate it with attribute names attached to the `game` object that you'd like to save. (**See details below on how to do this!**)
 * SaveGameCode will not _automatically_ save which timers are enabled/disabled at time of saving. 
     * If there are any timers in your game, be sure to create a `game.SaveTimers` stringlist attribute and populate it with the names of your game's timers that you'd like to save the status of. (**See details below on how to do this!**)
     * In all honesty, I do not use timers very often (I stick to turnscripts for most things), so I did not truly test how well these functions will save the timer states. The SaveGameCode function already saves the game.timeelapsed attribute, and if the timer name is in `game.SaveTimers` it will save all the timer's status attributes at time of save, so it theoretically should properly save timer state. But if not, let me know!
     * Another possible workaround would be to prevent saving in locations where timers are active, though you would need to create your own code to do this.
-* **As of v2.0**, the `SaveGameCode`/`LoadGameCode`/`SaveCheckpoint`/`LoadCheckpoint` functions DO support **objects** getting created/destroyed during gameplay and it will support attributes that are **created** during gameplay, but it will NOT capture attributes that are _destroyed_ during gameplay. Furthermore, you may run into issues if the objects that _can_ be created/destroyed by the player change between game versions, as the functions will always create/destroy the objects as defined in the **save**. 
+* **As of v2.0**, the `SaveGameCode`/`LoadGameCode`/`SaveCheckpoint`/`LoadCheckpoint` functions DO support **objects** getting created/destroyed during gameplay and it will support attributes that are **created** during gameplay, but it will NOT capture **attributes** that are _destroyed_ during gameplay. Furthermore, you may run into issues if the objects that _can_ be created/destroyed by the player change between game versions, as the functions will always create/destroy the objects as defined in the **save**. 
     * As before, an easy way to not have to worry about this is if objects are neither created nor destroyed during gameplay or between versions. Objects _can_ be added/deleted between game versions and old saves will still load, but any objects present at time of save that don't exist at time of load won't be updated or created unless they got created **during** gameplay. One way around destroying/creating objects is to have a separate room, inaccessible by the player, that 'destroyed' or 'created' objects are moved in and out of, rather than actually being destroyed/created mid-game. For instance, when a goblin dies, move them to a hidden room and set a "dead" flag on them to reference with your logic later. This may or may not work for your game, so it may take some experimentation.
 * By-default, the `LoadGameCode` function will automatically replace all contents of lists and dictionaries with the contents of the lists and dictionaries at time of save. 
     * While this will typically be fine for saves and loads between identical game versions, when loading from an OLDER game version, this may not be ideal. For instance, if your game is using a pre-set list/dictionary as a reference for NPC conversation topics or a shop inventory and you decide to add or remove items from the list/dictionary between game versions, then replacing the contents of that list/dictionary from an old save may not be desired.
@@ -132,8 +151,9 @@ As written, the functionality currently has the following limitations:
     * Unfortunately, there is no "one-size-fits-all" approach to this issue of compatibility, so this is one of the areas where special care should be taken to edit the `LoadGameCode` function between game versions to ensure old saves remain compatible (if desired).
 * `SaveGameCode` uses 4 delimiters to separate the entries in its SaveString, D1-D4. These delimiters, by default, are `∂` `∏` `;` and `∑`. The D1 delimiter (`∂` by default), D2 delimiter (`∏` by default), and D4 delimiter (`∑` by default) CANNOT be present in any object names, attribute names, or attribute values that you intend to save. The D3 delimiter (`;` by default) CANNOT be present in any object names or attribute names, but CAN be present in an attribute's value. This is because D3 MUST be the delimiter used to separate List entries in order to load lists properly.
     * These delimiter variables are set right at the beginning of the `SaveGameCode` function. If the default delimiters won't work for you, you can edit the function to use your own. The SaveString appends the end of itself with the 4 delimiters you used, so `LoadGameCode` will know how to delimit the SaveString no matter what `SaveGameCode` function created it. **The only restrictions on custom delimiters are that they must be a single character in length and cannot be a special (non-Unicode or non-UTF-16) character that cannot be converted to base64**
-* `LoadGameCode` assumes that the `game.version` will be either a single digit or single-decimal double (i.e. 1.2) 
-    * This is because the function tries to convert the version to a double datatype for comparison purposes. It will likely throw an error if your game version is #.#.# format (i.e. 1.3.1), or if there are any letters in the `game.version` attribute.
+* `LoadGameCode` assumes that the `game.version` will be numerical in nature, and while you can have as many decimal digits as you like, `LoadGameCode` will only compare **the first two levels** of the version and ignore everything after the second decimal when determining compatibility! This is consistent with standard "semantic versioning" schemes where the 3rd decimal level and beyond in a version number should denote only minor patches that are compatible with the original baseline.
+    * i.e. if a game has v3.02.2.3 and v3.02.5.1, LoadGameCode and LoadCheckpoint will consider both of these versions equal as they will only grab the "3.02" from each and ignore everything after that second decimal
+    * A error will likely be thrown if your game.version contains any letters
 * Reminder that if an attribute is found in the SaveCode that does not exist in the current game, but the parent object that it's attached to DOES exist, then `LoadGameCode` will CREATE that attribute. Adding more attributes in this way shouldn't cause any issues by itself, but still wanted to call this out in case you run into issues with attributes being created.
     * A new debug message has been added in v2.0 to call out when an attribute is created. See how to turn debug mode on in the 'Advanced Usage' section below.
 
